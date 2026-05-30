@@ -1,6 +1,45 @@
 // API Base URL
 const API_URL = '/api/orders';
 
+// Check if running on GitHub Pages
+const isGitHubPages = window.location.hostname.includes('github.io');
+
+// Local storage mock database for GitHub Pages deployment
+const mockDB = {
+    getOrders() {
+        const data = localStorage.getItem('food_orders');
+        return data ? JSON.parse(data) : [];
+    },
+    saveOrders(orders) {
+        localStorage.setItem('food_orders', JSON.stringify(orders));
+    },
+    getOrder(id) {
+        return this.getOrders().find(o => o.id === Number(id));
+    },
+    createOrder(order) {
+        const orders = this.getOrders();
+        order.id = orders.length > 0 ? Math.max(...orders.map(o => o.id)) + 1 : 1;
+        orders.push(order);
+        this.saveOrders(orders);
+        return order;
+    },
+    updateOrder(id, updatedData) {
+        const orders = this.getOrders();
+        const idx = orders.findIndex(o => o.id === Number(id));
+        if (idx !== -1) {
+            orders[idx] = { ...orders[idx], ...updatedData, id: Number(id) };
+            this.saveOrders(orders);
+            return orders[idx];
+        }
+        throw new Error('Order not found');
+    },
+    deleteOrder(id) {
+        const orders = this.getOrders();
+        const filtered = orders.filter(o => o.id !== Number(id));
+        this.saveOrders(filtered);
+    }
+};
+
 // DOM Elements
 const views = {
     home: document.getElementById('home-view'),
@@ -91,10 +130,14 @@ async function loadOrders() {
             </tr>
         `;
 
-        const response = await fetch(API_URL);
-        if (!response.ok) throw new Error('Failed to load database records.');
-        
-        const orders = await response.json();
+        let orders;
+        if (isGitHubPages) {
+            orders = mockDB.getOrders();
+        } else {
+            const response = await fetch(API_URL);
+            if (!response.ok) throw new Error('Failed to load database records.');
+            orders = await response.json();
+        }
         
         if (orders.length === 0) {
             tableBody.innerHTML = `
@@ -175,17 +218,25 @@ async function handleFormSubmit(event) {
     const method = isUpdate ? 'PUT' : 'POST';
 
     try {
-        const response = await fetch(url, {
-            method: method,
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify(orderData)
-        });
+        if (isGitHubPages) {
+            if (isUpdate) {
+                mockDB.updateOrder(id, orderData);
+            } else {
+                mockDB.createOrder(orderData);
+            }
+        } else {
+            const response = await fetch(url, {
+                method: method,
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(orderData)
+            });
 
-        if (!response.ok) {
-            const errText = await response.text();
-            throw new Error(errText || 'An error occurred during submission.');
+            if (!response.ok) {
+                const errText = await response.text();
+                throw new Error(errText || 'An error occurred during submission.');
+            }
         }
 
         // Set success message
@@ -210,10 +261,15 @@ async function handleFormSubmit(event) {
  */
 async function editOrder(id) {
     try {
-        const response = await fetch(`${API_URL}/${id}`);
-        if (!response.ok) throw new Error('Could not fetch order data.');
-        
-        const order = await response.json();
+        let order;
+        if (isGitHubPages) {
+            order = mockDB.getOrder(id);
+            if (!order) throw new Error('Could not fetch order data.');
+        } else {
+            const response = await fetch(`${API_URL}/${id}`);
+            if (!response.ok) throw new Error('Could not fetch order data.');
+            order = await response.json();
+        }
         
         // Populate form inputs
         formElements.id.value = order.id;
@@ -241,11 +297,15 @@ async function deleteOrder(id) {
     }
 
     try {
-        const response = await fetch(`${API_URL}/${id}`, {
-            method: 'DELETE'
-        });
+        if (isGitHubPages) {
+            mockDB.deleteOrder(id);
+        } else {
+            const response = await fetch(`${API_URL}/${id}`, {
+                method: 'DELETE'
+            });
 
-        if (!response.ok) throw new Error('Could not delete the order.');
+            if (!response.ok) throw new Error('Could not delete the order.');
+        }
 
         showToast(`Order #${id} has been deleted.`, true);
         loadOrders(); // Refresh table live
