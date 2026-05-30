@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OrderKart</title>
+    <!-- Google Fonts: Outfit -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Premium Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Main Style Sheet -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+    <!-- Interactive Canvas Particle Background -->
+    <canvas id="particle-canvas"></canvas>
+
+    <!-- Smooth Background Layers for Crossfading -->
+    <div id="bg-home" class="bg-layer bg-home active-bg"></div>
+    <div id="bg-success" class="bg-layer bg-success"></div>
+    <div id="bg-form" class="bg-layer bg-form"></div>
+    <div id="bg-table" class="bg-layer bg-table"></div>
+
+    <!-- Floating Glowing Blobs -->
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+
+    <!-- Main Container -->
+    <main class="app-container">
+
+        <!-- 1. HOME VIEW -->
+        <section id="home-view" class="view-section active-view">
+            <h1 class="main-title">Online Food Order System</h1>
+            <div class="menu-grid">
+                <button id="btn-home-place" class="btn btn-green shadow-pop" onclick="navigateTo('form', 'create')">
+                    <i class="fa-solid fa-utensils"></i> Place Order
+                </button>
+                <button id="btn-home-view" class="btn btn-blue shadow-pop" onclick="navigateTo('table')">
+                    <i class="fa-solid fa-list-check"></i> View Orders
+                </button>
+                <button id="btn-home-update" class="btn btn-orange shadow-pop"
+                    onclick="navigateTo('table', 'update-hint')">
+                    <i class="fa-solid fa-pen-to-square"></i> Update Order
+                </button>
+                <button id="btn-home-delete" class="btn btn-pink shadow-pop"
+                    onclick="navigateTo('table', 'delete-hint')">
+                    <i class="fa-solid fa-trash-can"></i> Delete Order
+                </button>
+            </div>
+        </section>
+
+        <!-- 2. FORM VIEW (Create/Update Order) -->
+        <section id="form-view" class="view-section">
+            <div class="card form-card">
+                <h2 id="form-title" class="card-title">Food Order</h2>
+                <form id="order-form" onsubmit="handleFormSubmit(event)">
+                    <!-- Hidden input to store ID during update -->
+                    <input type="hidden" id="order-id">
+
+                    <div class="form-group">
+                        <label for="order-name">Customer Name</label>
+                        <div class="input-wrapper">
+                            <i class="fa-solid fa-user input-icon"></i>
+                            <input type="text" id="order-name" placeholder="Enter customer name" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="order-food">Select Food</label>
+                        <div class="input-wrapper">
+                            <i class="fa-solid fa-bowl-food input-icon"></i>
+                            <select id="order-food" required>
+                                <option value="" disabled selected>Choose a dish</option>
+                                <option value="Biriyani">Biriyani</option>
+                                <option value="Noodles">Noodles</option>
+                                <option value="Burger">Burger</option>
+                                <option value="Pizza">Pizza</option>
+                                <option value="Sandwich">Sandwich</option>
+                                <option value="Salad">Salad</option>
+                                <option value="Pasta">Pasta</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="order-quantity">Quantity</label>
+                        <div class="input-wrapper">
+                            <i class="fa-solid fa-hashtag input-icon"></i>
+                            <input type="number" id="order-quantity" min="1" max="50" placeholder="Enter quantity"
+                                required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="order-address">Delivery Address</label>
+                        <div class="input-wrapper">
+                            <i class="fa-solid fa-map-location-dot input-icon"></i>
+                            <input type="text" id="order-address" placeholder="Enter delivery address" required>
+                        </div>
+                    </div>
+
+                    <button type="submit" id="btn-form-submit" class="btn btn-green btn-full">
+                        <i class="fa-solid fa-paper-plane"></i> Place Order
+                    </button>
+                    <button type="button" class="btn btn-blue btn-full btn-secondary" onclick="navigateTo('home')">
+                        <i class="fa-solid fa-house"></i> Back to Home
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- 3. SUCCESS VIEW -->
+        <section id="success-view" class="view-section">
+            <div class="card success-card">
+                <div class="success-icon-wrapper">
+                    <i class="fa-solid fa-circle-check"></i>
+                </div>
+                <h2 id="success-message" class="success-text">Order Placed Successfully!</h2>
+                <div class="success-actions">
+                    <button class="btn btn-blue" onclick="navigateTo('home')">
+                        <i class="fa-solid fa-house"></i> Back to Home
+                    </button>
+                    <button class="btn btn-blue" onclick="navigateTo('table')">
+                        <i class="fa-solid fa-list-check"></i> View Orders
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. TABLE VIEW (Live Orders Dashboard) -->
+        <section id="table-view" class="view-section">
+            <h1 class="main-title"><i class="fa-solid fa-plate-wheat"></i> Online Food Orders</h1>
+
+            <div class="action-bar">
+                <button class="btn btn-yellow" onclick="navigateTo('form', 'create')">
+                    <i class="fa-solid fa-plus"></i> Add New Order
+                </button>
+            </div>
+
+            <div class="table-container">
+                <table class="orders-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Food</th>
+                            <th>Quantity</th>
+                            <th>Address</th>
+                            <th class="text-center">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="orders-table-body">
+                        <!-- Dynamically filled with live data -->
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="footer-bar">
+                <button class="btn btn-blue shadow-pop" onclick="navigateTo('home')">
+                    <i class="fa-solid fa-house"></i> Back to Home
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Toast Notification Banner for Operations -->
+    <div id="toast" class="toast">
+        <span id="toast-message">Action successful!</span>
+    </div>
+
+    <!-- Main JavaScript Logic -->
+    <script src="js/app.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,18 @@
+# Maven build artifacts
+target/
+*.releaseBackup
+
+# IDEs and Editors
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+
+# OS temp files
+.DS_Store
+Thumbs.db
+
+# Database / Local data directories
+data/
